@@ -1,0 +1,774 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Travel Overview{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0 mb-5 pb-5 mt-5 pt-4">
+    <!-- Hero Banner -->
+    <div class="position-relative bg-dark" style="height: 400px; overflow: hidden;">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Himalayas_and_allied_ranges_NASA_Landsat_showing_the_eight_thousanders%2C_annotated_with_major_rivers.jpg/1920px-Himalayas_and_allied_ranges_NASA_Landsat_showing_the_eight_thousanders%2C_annotated_with_major_rivers.jpg"
+            alt="Travel Inspiration - India" class="w-100 h-100" style="object-fit: cover; filter: brightness(0.6);">
+        <div class="position-absolute top-50 start-50 translate-middle text-center w-100 px-4 mt-2">
+            <h1 class="display-3 fw-bold text-white mb-3" style="font-family: 'Playfair Display', serif;">
+                Welcome back, {{ user.name }}
+            </h1>
+            <p class="lead text-white-50 mb-4 px-md-5">Ready for your next adventure in India?</p>
+            <a href="{{ url_for('planner_route') }}"
+                class="btn btn-primary btn-lg rounded-pill px-5 py-3 fw-bold shadow-lg text-uppercase tracking-wide">
+                <i class="fas fa-map-marked-alt me-2"></i> Plan a New Trip
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="container position-relative" style="margin-top: -50px; z-index: 10;">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="card-body p-0">
+                        <div class="row g-0 text-center">
+                            <div class="col-md-6 border-end p-4">
+                                <h2 class="fw-bold text-primary mb-1">{{ stats.favorites }}</h2>
+                                <span class="text-uppercase tracking-wide small fw-bold text-muted">Saved Places</span>
+                            </div>
+                            <div class="col-md-6 p-4">
+                                <h2 class="fw-bold text-primary mb-1">{{ stats.searches }}</h2>
+                                <span class="text-uppercase tracking-wide small fw-bold text-muted">Routes
+                                    Searched</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Travel Assistant Card -->
+    <div class="container mt-5">
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden" style="background: linear-gradient(to right bottom, #ebf4ff, #eef2ff);">
+            <div class="card-body p-4 p-md-5">
+                <div class="d-flex align-items-center mb-3">
+                    <h4 class="fw-bold mb-0" style="color: #4f46e5; font-family: 'Playfair Display', serif;">
+                        <i class="fas fa-sparkles text-warning me-2"></i>AI Travel Assistant
+                    </h4>
+                </div>
+                <p class="text-muted mb-4">Not sure where to go? Ask our intelligent AI guide for a quick summary of any destination in India before you plan your route.</p>
+                <div class="input-group mb-3 shadow-sm rounded-pill overflow-hidden border bg-white">
+                    <select id="aiLangSelect" class="form-select border-0 ps-4 py-3 bg-white text-dark" style="max-width: 140px; border-right: 1px solid #dee2e6 !important; box-shadow: none;">
+                        <option value="English" data-code="en-IN">English</option>
+                        <option value="Hindi" data-code="hi-IN">Hindi</option>
+                        <option value="Bengali" data-code="bn-IN">Bengali</option>
+                        <option value="Telugu" data-code="te-IN">Telugu</option>
+                        <option value="Marathi" data-code="mr-IN">Marathi</option>
+                        <option value="Tamil" data-code="ta-IN">Tamil</option>
+                        <option value="Gujarati" data-code="gu-IN">Gujarati</option>
+                        <option value="Kannada" data-code="kn-IN">Kannada</option>
+                        <option value="Malayalam" data-code="ml-IN">Malayalam</option>
+                    </select>
+                    <select id="aiSpeedSelect" class="form-select border-0 ps-3 py-3 bg-white text-dark" style="max-width: 90px; border-right: 1px solid #dee2e6 !important; box-shadow: none;">
+                        <option value="0.25">0.25x</option>
+                        <option value="0.5">0.50x</option>
+                        <option value="1" selected>1.00x</option>
+                        <option value="1.25">1.25x</option>
+                        <option value="1.5">1.50x</option>
+                        <option value="1.75">1.75x</option>
+                        <option value="2">2.00x</option>
+                    </select>
+                    <input type="text" id="aiDestInput" class="form-control border-0 px-4 py-3 bg-white text-dark" placeholder="E.g., Jaipur, Kerala Backwaters..." style="box-shadow: none;">
+                    <button class="btn px-4 fw-bold text-white shadow-none" type="button" id="btn-dashboard-ai" style="background-color: #6366f1;">
+                        ✨ Generate Guide
+                    </button>
+                </div>
+                <div id="aiDashboardResult" class="d-none mt-4 p-4 bg-white rounded-4 shadow-sm border border-light position-relative" style="max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;">
+                </div>
+                <div class="mt-3" id="aiDashboardFollowupContainer" style="display: none;">
+                    <input type="text" id="aiDashboardFollowupInput" class="form-control rounded-pill shadow-sm border-info px-4 py-3" placeholder="Ask a follow-up question and hit Enter..." autocomplete="off">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="container mt-5 pt-4">
+        <div class="row align-items-center mb-4">
+            <div class="col-md-8">
+                <h6 class="text-primary text-uppercase fw-bold m-0 tracking-wide">Your Hub</h6>
+                <h2 class="section-title m-0">Trip Overview</h2>
+            </div>
+        </div>
+
+        <div class="row g-5">
+            <!-- Saved Places Preview -->
+            <div class="col-lg-6">
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-4">
+                    <h4 class="fw-bold m-0" style="font-family: 'Playfair Display', serif;">Favorite Destinations</h4>
+                </div>
+                {% if stats.favorites > 0 %}
+                <p class="text-muted">You have {{ stats.favorites }} saved places. Open the Trip Planner to view them on
+                    the map.</p>
+                <a href="{{ url_for('planner_route') }}" class="btn btn-outline-dark rounded-pill px-4">View on Map</a>
+                {% else %}
+                <div class="text-center p-5 bg-light rounded-4 border border-dashed">
+                    <i class="fas fa-heart text-muted fa-3x mb-3 opacity-50"></i>
+                    <h5 class="fw-bold">No saved places yet</h5>
+                    <p class="text-muted small">Explore the map and save your favorite spots.</p>
+                    <a href="{{ url_for('planner_route') }}" class="btn btn-primary rounded-pill px-4 mt-2">Explore
+                        Map</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Recent Routes -->
+            <div class="col-lg-6">
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-4">
+                    <h4 class="fw-bold m-0" style="font-family: 'Playfair Display', serif;">Recent Journeys</h4>
+                </div>
+                {% if stats.searches > 0 %}
+                <p class="text-muted">You have {{ stats.searches }} recent searches. Continue planning your multi-stop itinerary where you left off.</p>
+                <a href="{{ url_for('planner_route') }}" class="btn btn-outline-dark rounded-pill px-4">Resume
+                    Planning</a>
+                {% else %}
+                <div class="text-center p-5 bg-light rounded-4 border border-dashed">
+                    <i class="fas fa-route text-muted fa-3x mb-3 opacity-50"></i>
+                    <h5 class="fw-bold">No recent routes</h5>
+                    <p class="text-muted small">Start planning your next journey to see history here.</p>
+                    <a href="{{ url_for('planner_route') }}" class="btn btn-primary rounded-pill px-4 mt-2">Plan a
+                        Route</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Nearby Tourist Places by Category -->
+        <div class="row mt-5 pt-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-4">
+                    <h4 class="fw-bold m-0" style="font-family: 'Playfair Display', serif;">Recommend Nearby Tourist
+                        Places</h4>
+                </div>
+                <p class="text-muted mb-4">Discover places near you categorized by your interests. From serene nature
+                    spots to historical landmarks.</p>
+
+                <!-- Category Tabs -->
+                <ul class="nav nav-pills mb-4 d-flex gap-2 flex-wrap" id="nearbyCategories" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active rounded-pill px-4 border" id="nature-tab" data-bs-toggle="pill"
+                            data-bs-target="#nature" type="button" role="tab" aria-controls="nature"
+                            aria-selected="true" style="transition: all 0.3s ease;">
+                            <i class="fas fa-leaf me-2"></i> Nature
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill px-4 border" id="waterfall-tab" data-bs-toggle="pill"
+                            data-bs-target="#waterfall" type="button" role="tab" aria-controls="waterfall"
+                            aria-selected="false" style="transition: all 0.3s ease;">
+                            <i class="fas fa-water me-2"></i> Waterfalls
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill px-4 border" id="history-tab" data-bs-toggle="pill"
+                            data-bs-target="#history" type="button" role="tab" aria-controls="history"
+                            aria-selected="false" style="transition: all 0.3s ease;">
+                            <i class="fas fa-monument me-2"></i> History Places
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill px-4 border" id="beaches-tab" data-bs-toggle="pill"
+                            data-bs-target="#beaches" type="button" role="tab" aria-controls="beaches"
+                            aria-selected="false" style="transition: all 0.3s ease;">
+                            <i class="fas fa-umbrella-beach me-2"></i> Beaches
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link rounded-pill px-4 border" id="spiritual-tab" data-bs-toggle="pill"
+                            data-bs-target="#spiritual" type="button" role="tab" aria-controls="spiritual"
+                            aria-selected="false" style="transition: all 0.3s ease;">
+                            <i class="fas fa-om me-2"></i> Spiritual Places
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- Tab Content -->
+                <div class="tab-content" id="nearbyCategoriesContent">
+                    <!-- Nature Tab -->
+                    <div class="tab-pane fade show active" id="nature" role="tabpanel" aria-labelledby="nature-tab">
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                <a href="{{ url_for('planner_route') }}"
+                                    class="text-decoration-none d-block h-100 hover-zoom">
+                                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative"
+                                        style="min-height: 250px; transition: transform 0.3s;">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Munnar_Overview.jpg/960px-Munnar_Overview.jpg"
+                                            class="position-absolute w-100 h-100"
+                                            style="object-fit: cover; filter: brightness(0.6);" alt="Nature">
+                                        <div
+                                            class="card-img-overlay d-flex flex-column justify-content-end text-white p-4">
+                                            <h5 class="card-title fw-bold mb-1">Munnar Tea Estates</h5>
+                                            <p class="card-text small m-0"><i
+                                                    class="fas fa-map-marker-alt text-primary me-2"></i>Kerala
+                                            </p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="{{ url_for('planner_route') }}"
+                                    class="text-decoration-none d-block h-100 hover-zoom">
+                                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative"
+                                        style="min-height: 250px; transition: transform 0.3s;">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Valley_of_flowers_national_park%2C_Uttarakhand%2C_India_03_%28edit%29.jpg/960px-Valley_of_flowers_national_park%2C_Uttarakhand%2C_India_03_%28edit%29.jpg"
+                                            class="position-absolute w-100 h-100"
+                                            style="object-fit: cover; filter: brightness(0.6);" alt="Himalayas">
+                                        <div
+                                            class="card-img-overlay d-flex flex-column justify-content-end text-white p-4">
+                                            <h5 class="card-title fw-bold mb-1">Himalayan Valleys</h5>
+                                            <p class="card-text small m-0"><i
+                                                    class="fas fa-map-marker-alt text-primary me-2"></i>Himachal Pradesh
+                                            </p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="{{ url_for('planner_route') }}"
+                                    class="text-decoration-none d-block h-100 hover-zoom">
+                                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative"
+                                        style="min-height: 250px; transition: transform 0.3s;">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/House_Boat_DSW.jpg/960px-House_Boat_DSW.jpg"
+                                            class="position-absolute w-100 h-100"
+                                            style="object-fit: cover; filter: brightness(0.6);" alt="Backwaters">
+                                        <div
+                                            class="card-img-overlay d-flex flex-column justify-content-end text-white p-4">
+                                            <h5 class="card-title fw-bold mb-1">Alappuzha Backwaters</h5>
+                                            <p class="card-text small m-0"><i
+                                                    class="fas fa-map-marker-alt text-primary me-2"></i>Kerala</p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Waterfalls Tab -->
+                    <div class="tab-pane fade" id="waterfall" role="tabpanel" aria-labelledby="waterfall-tab">
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                <a href="{{ url_for('planner_route') }}"
+                                    class="text-decoration-none d-block h-100 hover-zoom">
+                                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative"
+                                        style="min-height: 250px; transition: transform 0.3s;">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Doodhsagar_Fall.jpg/960px-Doodhsagar_Fall.jpg"
+                                            class="position-absolute w-100 h-100"
+                                            style="object-fit: cover; filter: brightness(0.6);" alt="Waterfall">
+                                        <div
+                                            class="card-img-overlay d-flex flex-column justify-content-end text-white p-4">
+                                            <h5 class="card-title fw-bold mb-1">Dudhsagar Falls</h5>
+                                            <p class="card-text small m-0"><i
+                                                    class="fas fa-map-marker-alt text-primary me-2"></i>Goa
+                                            </p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="{{ url_for('planner_route') }}"
+                                    class="text-decoration-none d-block h-100 hover-zoom">
+                                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative"
+                                        style="min-height: 250px; transition: transform 0.3s;">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/81/The_View_of_the_Athirapally_Falls_during_the_onset_of_Monsoon.jpg/960px-The_View_of_the_Athirapally_Falls_during_the_onset_of_Monsoon.jpg"
+                                            class="position-absolute w-100 h-100"
+                                            style="object-fit: cover; filter: brightness(0.6);" alt="River">
+                                        <div
+                                            class="card-img-overlay d-flex flex-column justify-content-end text-white p-4">
+                                            <h5 class="card-title fw-bold mb-1">Athirappilly Falls</h5>
+                                            <p class="card-text small m-0"><i
+                                                    class="fas fa-map-marker-alt text-primary me-2"></i>Thrissur, Kerala
+                                            </p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="{{ url_for('planner_route') }}"
+                                    class="text-decoration-none d-block h-100 hover-zoom">
+                                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative"
+                                        style="min-height: 250px; transition: transform 0.3s;">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Jog_Falls_05092016.jpg/960px-Jog_Falls_05092016.jpg"
+                                            class="position-absolute w-100 h-100"
+                                            style="object-fit: cover; filter: brightness(0.6);" alt="Lake">
+                                        <div
+                                            class="card-img-overlay d-flex flex-column justify-content-end text-white p-4">
+                                            <h5 class="card-title fw-bold mb-1">Jog Falls</h5>
+                                            <p class="card-text small m-0"><i
+                                                    class="fas fa-map-marker-alt text-primary me-2"></i>Shimoga,
+                                                Karnataka</p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- History Places Tab -->
+                    <div class="tab-pane fade" id="history" role="tabpanel" aria-labelledby="history-tab">
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                <a href="{{ url_for('planner_route') }}"
+                                    class="text-decoration-none d-block h-100 hover-zoom">
+                                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative"
+                                        style="min-height: 250px; transition: transform 0.3s;">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Taj_Mahal_%28Edited%29.jpeg/960px-Taj_Mahal_%28Edited%29.jpeg"
+                                            class="position-absolute w-100 h-100"
+                                            style="object-fit: cover; filter: brightness(0.6);" alt="History">
+                                        <div
+                                            class="card-img-overlay d-flex flex-column justify-content-end text-white p-4">
+                                            <h5 class="card-title fw-bold mb-1">Taj Mahal</h5>
+                                            <p class="card-text small m-0"><i
+                                                    class="fas fa-map-marker-alt text-primary me-2"></i>Agra, Uttar
+                                                Pradesh
+                                            </p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="{{ url_for('planner_route') }}"
+                                    class="text-decoration-none d-block h-100 hover-zoom">
+                                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative"
+                                        style="min-height: 250px; transition: transform 0.3s;">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Thar_Khuri.jpg/960px-Thar_Khuri.jpg"
+                                            class="position-absolute w-100 h-100"
+                                            style="object-fit: cover; filter: brightness(0.6);" alt="Monument">
+                                        <div
+                                            class="card-img-overlay d-flex flex-column justify-content-end text-white p-4">
+                                            <h5 class="card-title fw-bold mb-1">Amer Fort</h5>
+                                            <p class="card-text small m-0"><i
+                                                    class="fas fa-map-marker-alt text-primary me-2"></i>Jaipur,
+                                                Rajasthan</p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="{{ url_for('planner_route') }}"
+                                    class="text-decoration-none d-block h-100 hover-zoom">
+                                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative"
+                                        style="min-height: 250px; transition: transform 0.3s;">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Wide_angle_of_Galigopuram_of_Virupaksha_Temple%2C_Hampi_%2804%29_%28cropped%29.jpg/960px-Wide_angle_of_Galigopuram_of_Virupaksha_Temple%2C_Hampi_%2804%29_%28cropped%29.jpg"
+                                            class="position-absolute w-100 h-100"
+                                            style="object-fit: cover; filter: brightness(0.6);" alt="Hampi">
+                                        <div
+                                            class="card-img-overlay d-flex flex-column justify-content-end text-white p-4">
+                                            <h5 class="card-title fw-bold mb-1">Hampi Ruins</h5>
+                                            <p class="card-text small m-0"><i
+                                                    class="fas fa-map-marker-alt text-primary me-2"></i>Karnataka</p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Beaches Tab -->
+                    <div class="tab-pane fade" id="beaches" role="tabpanel" aria-labelledby="beaches-tab">
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                <a href="{{ url_for('planner_route') }}"
+                                    class="text-decoration-none d-block h-100 hover-zoom">
+                                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative"
+                                        style="min-height: 250px; transition: transform 0.3s;">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Palolem_Beach%2C_South_Goa.jpg/960px-Palolem_Beach%2C_South_Goa.jpg"
+                                            class="position-absolute w-100 h-100"
+                                            style="object-fit: cover; filter: brightness(0.6);" alt="Beach">
+                                        <div
+                                            class="card-img-overlay d-flex flex-column justify-content-end text-white p-4">
+                                            <h5 class="card-title fw-bold mb-1">Baga Beach</h5>
+                                            <p class="card-text small m-0"><i
+                                                    class="fas fa-map-marker-alt text-primary me-2"></i>North Goa
+                                            </p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="{{ url_for('planner_route') }}"
+                                    class="text-decoration-none d-block h-100 hover-zoom">
+                                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative"
+                                        style="min-height: 250px; transition: transform 0.3s;">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Radha_Nagar_beach%2C_Havelock_Island%2C_Andamn%2C_India-_Sun_set_view.jpg/960px-Radha_Nagar_beach%2C_Havelock_Island%2C_Andamn%2C_India-_Sun_set_view.jpg"
+                                            class="position-absolute w-100 h-100"
+                                            style="object-fit: cover; filter: brightness(0.6);" alt="Gokarna">
+                                        <div
+                                            class="card-img-overlay d-flex flex-column justify-content-end text-white p-4">
+                                            <h5 class="card-title fw-bold mb-1">Gokarna Shores</h5>
+                                            <p class="card-text small m-0"><i
+                                                    class="fas fa-map-marker-alt text-primary me-2"></i>Karnataka</p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="{{ url_for('planner_route') }}"
+                                    class="text-decoration-none d-block h-100 hover-zoom">
+                                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative"
+                                        style="min-height: 250px; transition: transform 0.3s;">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Rann_of_Kutch_-_White_Desert.jpg/960px-Rann_of_Kutch_-_White_Desert.jpg"
+                                            class="position-absolute w-100 h-100"
+                                            style="object-fit: cover; filter: brightness(0.6);" alt="Andaman Island">
+                                        <div
+                                            class="card-img-overlay d-flex flex-column justify-content-end text-white p-4">
+                                            <h5 class="card-title fw-bold mb-1">Radhanagar Beach</h5>
+                                            <p class="card-text small m-0"><i
+                                                    class="fas fa-map-marker-alt text-primary me-2"></i>Andaman Islands
+                                            </p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Spiritual Places Tab -->
+                    <div class="tab-pane fade" id="spiritual" role="tabpanel" aria-labelledby="spiritual-tab">
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                <a href="{{ url_for('planner_route') }}"
+                                    class="text-decoration-none d-block h-100 hover-zoom">
+                                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative"
+                                        style="min-height: 250px; transition: transform 0.3s;">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Varanasi%2C_India%2C_Ghats%2C_Cremation_ceremony_in_progress.jpg/960px-Varanasi%2C_India%2C_Ghats%2C_Cremation_ceremony_in_progress.jpg"
+                                            class="position-absolute w-100 h-100"
+                                            style="object-fit: cover; filter: brightness(0.6);" alt="Varanasi">
+                                        <div
+                                            class="card-img-overlay d-flex flex-column justify-content-end text-white p-4">
+                                            <h5 class="card-title fw-bold mb-1">Varanasi Ghats</h5>
+                                            <p class="card-text small m-0"><i
+                                                    class="fas fa-map-marker-alt text-primary me-2"></i>Uttar Pradesh
+                                            </p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="{{ url_for('planner_route') }}"
+                                    class="text-decoration-none d-block h-100 hover-zoom">
+                                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative"
+                                        style="min-height: 250px; transition: transform 0.3s;">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Trayambakeshwar_Temple_VK.jpg/960px-Trayambakeshwar_Temple_VK.jpg"
+                                            class="position-absolute w-100 h-100"
+                                            style="object-fit: cover; filter: brightness(0.6);" alt="Golden Temple">
+                                        <div
+                                            class="card-img-overlay d-flex flex-column justify-content-end text-white p-4">
+                                            <h5 class="card-title fw-bold mb-1">Lotus Temple</h5>
+                                            <p class="card-text small m-0"><i
+                                                    class="fas fa-map-marker-alt text-primary me-2"></i>New Delhi</p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="col-md-4">
+                                <a href="{{ url_for('planner_route') }}"
+                                    class="text-decoration-none d-block h-100 hover-zoom">
+                                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative"
+                                        style="min-height: 250px; transition: transform 0.3s;">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Mysore_Palace_Morning.jpg/960px-Mysore_Palace_Morning.jpg"
+                                            class="position-absolute w-100 h-100"
+                                            style="object-fit: cover; filter: brightness(0.6);" alt="Meenakshi Temple">
+                                        <div
+                                            class="card-img-overlay d-flex flex-column justify-content-end text-white p-4">
+                                            <h5 class="card-title fw-bold mb-1">Virupaksha Temple</h5>
+                                            <p class="card-text small m-0"><i
+                                                    class="fas fa-map-marker-alt text-primary me-2"></i>Hampi, Karnataka
+                                            </p>
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .hover-zoom .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease !important;
+    }
+
+    .hover-zoom:hover .card {
+        transform: translateY(-5px) !important;
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .hover-zoom:hover img {
+        filter: brightness(0.8) !important;
+        transition: filter 0.3s ease !important;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const aiBtn = document.getElementById('btn-dashboard-ai');
+    if (aiBtn) {
+        window._dashboardAiHistory = [];
+        window._lastDest = '';
+
+        function appendDashboardChatMessage(role, text) {
+            const summaryBox = document.getElementById('aiDashboardResult');
+            const msgDiv = document.createElement('div');
+            msgDiv.style.padding = '12px 18px';
+            msgDiv.style.borderRadius = '15px';
+            msgDiv.style.maxWidth = '90%';
+            msgDiv.style.wordWrap = 'break-word';
+
+            if (role === 'user') {
+                msgDiv.style.backgroundColor = '#eef2ff';
+                msgDiv.style.color = '#4f46e5';
+                msgDiv.style.alignSelf = 'flex-end';
+                msgDiv.style.borderBottomRightRadius = '0';
+                msgDiv.innerHTML = `<strong>You:</strong><br>${text}`;
+            } else {
+                msgDiv.style.backgroundColor = '#f8fafc';
+                msgDiv.style.color = '#334155';
+                msgDiv.style.border = '1px solid #e2e8f0';
+                msgDiv.style.alignSelf = 'flex-start';
+                msgDiv.style.borderBottomLeftRadius = '0';
+                
+                // Format paragraphs (also strip Markdown ** characters visually if present)
+                const cleanVisualText = text.replace(/\*\*/g, '');
+                const paragraphs = cleanVisualText.split('\n\n').filter(p => p.trim() !== '');
+                let html = '';
+                paragraphs.forEach(p => {
+                    html += `<p class="mb-2" style="line-height: 1.6;">${p}</p>`;
+                });
+
+                msgDiv.innerHTML = `<strong>AI Guide:</strong><br>${html}
+                    <div class="mt-2 text-end">
+                        <button class="btn btn-sm btn-outline-primary rounded-circle btn-dashboard-voice" title="Pause/Play" style="width: 30px; height: 30px; padding: 0;">
+                            <i class="fas fa-pause"></i>
+                        </button>
+                    </div>
+                `;
+            }
+            summaryBox.appendChild(msgDiv);
+            summaryBox.scrollTop = summaryBox.scrollHeight;
+            return msgDiv;
+        }
+
+        function fetchDashboardAiGuide(dest, query) {
+            const resultBox = document.getElementById('aiDashboardResult');
+            const followupInput = document.getElementById('aiDashboardFollowupInput');
+            const langSelect = document.getElementById('aiLangSelect');
+            const langValue = langSelect.options[langSelect.selectedIndex].value;
+            const btn = document.getElementById('btn-dashboard-ai');
+            const ogText = '✨ Generate Guide';
+            
+            if (window._dashboardAiHistory.length === 0 && !query) {
+                resultBox.innerHTML = '';
+                resultBox.classList.remove('d-none');
+            }
+
+            if (query) {
+                appendDashboardChatMessage('user', query);
+            } else if (window._dashboardAiHistory.length === 0) {
+                appendDashboardChatMessage('user', `Tell me about ${dest}`);
+            }
+
+            const loaderDiv = document.createElement('div');
+            loaderDiv.id = 'aiDashLoader';
+            loaderDiv.className = 'text-center py-3 text-primary w-100';
+            loaderDiv.innerHTML = '<i class="fas fa-circle-notch fa-spin fa-2x"></i><p class="mt-2 small">Thinking...</p>';
+            resultBox.appendChild(loaderDiv);
+            resultBox.scrollTop = resultBox.scrollHeight;
+
+            if (followupInput) followupInput.disabled = true;
+            btn.disabled = true;
+            langSelect.disabled = true;
+
+            let payloadHistory = window._dashboardAiHistory.length > 0 ? [...window._dashboardAiHistory] : null;
+            if (query && payloadHistory) {
+                payloadHistory.push({ role: "user", content: query });
+            }
+
+            fetch('/api/ai_guide', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ location: dest, language: langValue, history: payloadHistory })
+            })
+            .then(res => res.json())
+            .then(data => {
+                const activeLoader = document.getElementById('aiDashLoader');
+                if (activeLoader) activeLoader.remove();
+
+                btn.disabled = false;
+                langSelect.disabled = false;
+                btn.innerHTML = ogText;
+
+                const followupContainer = document.getElementById('aiDashboardFollowupContainer');
+                if (followupContainer) {
+                    followupContainer.style.display = 'block';
+                    followupInput.disabled = false;
+                    if (query) followupInput.focus();
+                }
+
+                if (data.success) {
+                    if (query) {
+                        window._dashboardAiHistory.push({ role: "user", content: query });
+                    } else {
+                        window._dashboardAiHistory.push({ role: "user", content: `Tell me about ${dest}` });
+                    }
+                    window._dashboardAiHistory.push({ role: "assistant", content: data.guide });
+
+                    const msgNode = appendDashboardChatMessage('assistant', data.guide);
+                    const playBtn = msgNode.querySelector('.btn-dashboard-voice');
+
+                    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+                        window.speechSynthesis.cancel();
+                        if (window._speechInterval) clearInterval(window._speechInterval);
+                    }
+
+                    // Strip markdown asterisks for clean speech
+                    const cleanText = data.guide.replace(/\*\*/g, '');
+
+                    function playDashboardGuide() {
+                        const speedSelect = document.getElementById('aiSpeedSelect');
+                        const speedValue = parseFloat(speedSelect.options[speedSelect.selectedIndex].value);
+                        const langCode = langSelect.options[langSelect.selectedIndex].getAttribute('data-code');
+                        
+                        const voices = window.speechSynthesis.getVoices();
+                        const langPrefix = langCode.split('-')[0];
+                        
+                        let targetVoice = voices.find(v => v.lang.startsWith(langPrefix) && (v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('girl') || v.name.toLowerCase().includes('swara') || v.name.toLowerCase().includes('aditi') || v.name.toLowerCase().includes('zira') || v.name.toLowerCase().includes('samantha') || v.name.toLowerCase().includes('victoria') || v.name.toLowerCase().includes('heera')));
+                        
+                        if (!targetVoice) targetVoice = voices.find(v => v.lang.startsWith(langPrefix));
+                        
+                        const utterance = new SpeechSynthesisUtterance(cleanText);
+                        utterance.lang = langCode;
+                        utterance.rate = speedValue;
+                        utterance.pitch = 1.15;
+                        if (targetVoice) utterance.voice = targetVoice;
+                        
+                        window._currentUtterance = utterance;
+                        window._isDashboardPaused = false;
+                        
+                        const curPlayIcon = playBtn.querySelector('i');
+                        
+                        utterance.onend = () => { 
+                            clearInterval(window._speechInterval); 
+                            window._isDashboardPaused = false;
+                            if(curPlayIcon) curPlayIcon.className = 'fas fa-play';
+                        };
+                        utterance.onerror = () => { 
+                            clearInterval(window._speechInterval); 
+                            window._isDashboardPaused = false;
+                            if(curPlayIcon) curPlayIcon.className = 'fas fa-play';
+                        };
+                        
+                        if (window._speechInterval) clearInterval(window._speechInterval);
+                        window._speechInterval = setInterval(() => {
+                            if (window.speechSynthesis.speaking && !window._isDashboardPaused) {
+                                window.speechSynthesis.pause();
+                                window.speechSynthesis.resume();
+                            } else if (!window.speechSynthesis.speaking) {
+                                clearInterval(window._speechInterval);
+                            }
+                        }, 10000);
+                        
+                        window.speechSynthesis.speak(utterance);
+                        if(curPlayIcon) curPlayIcon.className = 'fas fa-pause';
+                    }
+                    
+                    playDashboardGuide();
+                    
+                    const curPlayIcon = playBtn.querySelector('i');
+                    playBtn.addEventListener('click', function() {
+                        if (window._isDashboardPaused) {
+                            window._isDashboardPaused = false;
+                            window.speechSynthesis.resume();
+                            curPlayIcon.className = 'fas fa-pause';
+                        } else if (window.speechSynthesis.speaking) {
+                            window._isDashboardPaused = true;
+                            window.speechSynthesis.pause();
+                            curPlayIcon.className = 'fas fa-play';
+                        } else {
+                            window._isDashboardPaused = false;
+                            playDashboardGuide();
+                        }
+                    });
+                } else {
+                    const errNode = document.createElement('div');
+                    errNode.className = 'alert alert-danger mb-0 w-100';
+                    errNode.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Failed to generate guide: ${data.error || 'Unknown error'}`;
+                    resultBox.appendChild(errNode);
+                    resultBox.scrollTop = resultBox.scrollHeight;
+                }
+            })
+            .catch(err => {
+                btn.disabled = false;
+                btn.innerHTML = '✨ Generate Guide';
+                const errNode = document.createElement('div');
+                errNode.className = 'alert alert-danger mb-0 w-100';
+                errNode.innerHTML = `<i class="fas fa-wifi me-2"></i>Network Error: Could not connect to AI service.`;
+                resultBox.appendChild(errNode);
+                resultBox.scrollTop = resultBox.scrollHeight;
+            });
+        }
+
+        aiBtn.addEventListener('click', function() {
+            const dest = document.getElementById('aiDestInput').value.trim();
+            if (!dest) return;
+            window._lastDest = dest;
+            document.getElementById('aiDestInput').value = '';
+            
+            // clear history on new destination search
+            window._dashboardAiHistory = [];
+            
+            fetchDashboardAiGuide(dest, null);
+        });
+
+        const followupInput = document.getElementById('aiDashboardFollowupInput');
+        if (followupInput) {
+            followupInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    const query = this.value.trim();
+                    if (query && window._lastDest) {
+                        if (window.speechSynthesis) window.speechSynthesis.cancel();
+                        this.value = '';
+                        fetchDashboardAiGuide(window._lastDest, query);
+                    }
+                }
+            });
+        }
+        
+        // Allow Enter key to submit
+        document.getElementById('aiDestInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                aiBtn.click();
+            }
+        });
+        
+        // Apply speed changes in real-time mid-speech
+        document.getElementById('aiSpeedSelect').addEventListener('change', function() {
+            if (window._currentUtterance) {
+                window._currentUtterance.rate = parseFloat(this.value);
+                
+                // If actively speaking, we must restart the utterance for the Web Speech API to apply the new rate
+                if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+                    window.speechSynthesis.cancel();
+                    window.speechSynthesis.speak(window._currentUtterance);
+                    const playIcon = document.getElementById('btn-read-play')?.querySelector('i');
+                    if (playIcon) playIcon.className = 'fas fa-pause';
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,769 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Online Tourist Guide - Home{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero {
+        min-height: 100vh;
+        background: linear-gradient(rgba(15, 23, 42, 0.7), rgba(15, 23, 42, 0.9)),
+            url('https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Taj_Mahal_%28Edited%29.jpeg/1920px-Taj_Mahal_%28Edited%29.jpeg') center/cover fixed;
+        display: flex;
+        align-items: center;
+        padding-top: 70px;
+        /* offset navbar */
+        margin-top: -70px;
+        position: relative;
+    }
+
+    .hero-content {
+        animation: fadeInUp 1s ease-out forwards;
+        opacity: 0;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .gradient-text {
+        background: linear-gradient(135deg, #0ea5e9, #34d399);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 800;
+        font-size: 3.5rem;
+        line-height: 1.2;
+    }
+
+    .feature-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, rgba(2, 132, 199, 0.1), rgba(13, 148, 136, 0.1));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: var(--primary-color);
+        margin-bottom: 1rem;
+        transition: transform 0.3s;
+    }
+
+    .glass-panel:hover .feature-icon {
+        transform: scale(1.1) rotate(5deg);
+        background: var(--primary-color);
+        color: white;
+    }
+
+    /* Animated background overlay */
+    .hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(45deg, rgba(2, 132, 199, 0.2) 0%, rgba(13, 148, 136, 0.2) 100%);
+        z-index: 0;
+    }
+
+    .hero>* {
+        z-index: 1;
+        position: relative;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero-magazine text-white">
+    <div class="container">
+        <div class="row align-items-center justify-content-center">
+            <div class="col-lg-10 hero-content text-center">
+                <span class="badge bg-primary px-3 py-2 rounded-pill mb-3 text-uppercase tracking-wide"
+                    style="display:inline-block;">
+                    Explore The Subcontinent
+                </span>
+                <h1 class="display-3 fw-bold mb-4 text-white" style="text-shadow: 2px 2px 8px rgba(0,0,0,0.5);">Discover
+                    India Like Never Before</h1>
+                <p class="lead mb-5 fw-light mx-auto"
+                    style="max-width: 700px; text-shadow: 1px 1px 4px rgba(0,0,0,0.5);">
+                    Immerse yourself in editorial-quality travel guides, explore breathtaking Indian destinations, and
+                    plan
+                    your ultimate journey.
+                </p>
+                <div class="search-bar-glass mx-auto">
+                    <input type="text" placeholder="Where in India are you heading?">
+                    <button class="btn btn-primary shadow-sm" onclick="location.href='/planner'"><i
+                            class="fas fa-search me-2"></i> Search</button>
+                </div>
+
+                <!-- 3 Pillar Logic (Adapted from LP) -->
+                <div class="mt-4 pt-4 border-top border-light border-opacity-25 d-flex justify-content-center gap-4 d-none d-md-flex"
+                    style="max-width: 600px; margin: 0 auto;">
+                    <a href="/planner" class="text-white text-decoration-none fw-bold"
+                        style="letter-spacing: 1px; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">DESTINATIONS</a>
+                    <span class="text-white opacity-50">•</span>
+                    <a href="/planner" class="text-white text-decoration-none fw-bold"
+                        style="letter-spacing: 1px; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">EXPERIENCES</a>
+                    <span class="text-white opacity-50">•</span>
+                    <a href="/planner" class="text-white text-decoration-none fw-bold"
+                        style="letter-spacing: 1px; text-shadow: 1px 1px 2px rgba(0,0,0,0.5);">ITINERARIES</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Temporal Logic Integrated: "When to Travel" -->
+<section class="destinations-section">
+    <div class="section-header text-center mb-5">
+        <h6 class="text-primary text-uppercase fw-bold m-0 tracking-wide mb-2">When to Travel</h6>
+        <h2 class="section-title">Discover India by Season</h2>
+
+        <!-- Temporal Tabs (Adapted from LP) -->
+        <div class="tabs-container mt-4">
+            <button class="tab-btn active" onclick="openTab(event, 'winter-sun')">Winter Sun</button>
+            <button class="tab-btn" onclick="openTab(event, 'monsoon-escapes')">Monsoon Escapes</button>
+            <button class="tab-btn" onclick="openTab(event, 'himalayan-summers')">Himalayan Summers</button>
+            <button class="tab-btn" onclick="openTab(event, 'festivals')">Festival Season</button>
+        </div>
+    </div>
+
+    <!-- Content: Winter Sun (Active) -->
+    <div id="winter-sun" class="tab-content active">
+        <div class="grid-container">
+            <!-- Large featured card on left -->
+            <div class="travel-card featured-card" onclick="location.href='/planner'">
+                <!-- Unsplash Image for Goa/Beaches -->
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Palolem_Beach%2C_South_Goa.jpg/960px-Palolem_Beach%2C_South_Goa.jpg"
+                    alt="Goa" class="card-bg">
+                <div class="card-overlay">
+                    <span class="badge bg-primary text-white mb-2" style="width: fit-content; font-size: 0.8rem;">BEST
+                        IN WINTER</span>
+                    <h3 class="card-title">Goa & The Konkan Coast</h3>
+                    <p class="card-subtitle">December - February</p>
+                </div>
+            </div>
+
+            <!-- Right grid -->
+            <div class="right-grid">
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Radha_Nagar_beach%2C_Havelock_Island%2C_Andamn%2C_India-_Sun_set_view.jpg/960px-Radha_Nagar_beach%2C_Havelock_Island%2C_Andamn%2C_India-_Sun_set_view.jpg"
+                        alt="Andaman Islands" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Andaman Islands</h3>
+                        <p class="card-subtitle">Perfect Beach Weather</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Thar_Khuri.jpg/960px-Thar_Khuri.jpg"
+                        alt="Rajasthan" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Rajasthan Safaris</h3>
+                        <p class="card-subtitle">Cool Desert Nights</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Rann_of_Kutch_-_White_Desert.jpg/960px-Rann_of_Kutch_-_White_Desert.jpg"
+                        alt="Rann of Kutch" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Rann of Kutch</h3>
+                        <p class="card-subtitle">Rann Utsav Festival</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/House_Boat_DSW.jpg/960px-House_Boat_DSW.jpg"
+                        alt="Alleppey" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Kerala Backwaters</h3>
+                        <p class="card-subtitle">Pleasant & Dry</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0e/Varanasi%2C_India%2C_Ghats%2C_Cremation_ceremony_in_progress.jpg/960px-Varanasi%2C_India%2C_Ghats%2C_Cremation_ceremony_in_progress.jpg"
+                        alt="Varanasi" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Varanasi Ghats</h3>
+                        <p class="card-subtitle">Morning Mist Magic</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Wide_angle_of_Galigopuram_of_Virupaksha_Temple%2C_Hampi_%2804%29_%28cropped%29.jpg/960px-Wide_angle_of_Galigopuram_of_Virupaksha_Temple%2C_Hampi_%2804%29_%28cropped%29.jpg"
+                        alt="Hampi" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Hampi Ruins</h3>
+                        <p class="card-subtitle">Explore without the heat</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content: Monsoon Escapes -->
+    <div id="monsoon-escapes" class="tab-content">
+        <div class="grid-container">
+            <!-- Large featured card on left -->
+            <div class="travel-card featured-card" onclick="location.href='/planner'">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Dawki_River%2C_Meghalaya%2C_India.jpg/960px-Dawki_River%2C_Meghalaya%2C_India.jpg"
+                    alt="Meghalaya" class="card-bg">
+                <div class="card-overlay">
+                    <span class="badge bg-primary text-white mb-2" style="width: fit-content; font-size: 0.8rem;">BEST
+                        IN MONSOON</span>
+                    <h3 class="card-title">Meghalaya & Cherrapunji</h3>
+                    <p class="card-subtitle">July - September</p>
+                </div>
+            </div>
+
+            <!-- Right grid -->
+            <div class="right-grid">
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/5/5d/Mumbai_Pune_Expressway2.jpg"
+                        alt="Lonavala" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Lonavala</h3>
+                        <p class="card-subtitle">Misty Ghats</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Munnar_Overview.jpg/960px-Munnar_Overview.jpg"
+                        alt="Munnar" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Munnar</h3>
+                        <p class="card-subtitle">Lush Tea Gardens</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Valley_of_flowers_national_park%2C_Uttarakhand%2C_India_03_%28edit%29.jpg/960px-Valley_of_flowers_national_park%2C_Uttarakhand%2C_India_03_%28edit%29.jpg"
+                        alt="Valley of Flowers" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Valley of Flowers</h3>
+                        <p class="card-subtitle">Alpine Bloom</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/MAHABALESWAR_LANDSCAPE.jpg/960px-MAHABALESWAR_LANDSCAPE.jpg"
+                        alt="Mahabaleshwar" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Mahabaleshwar</h3>
+                        <p class="card-subtitle">Strawberry Trails</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Udaipur_City_Palace.jpg/960px-Udaipur_City_Palace.jpg"
+                        alt="Udaipur" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Udaipur</h3>
+                        <p class="card-subtitle">Monsoon Romance</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Panchgani%2C_Maharashtra.jpg/800px-Panchgani%2C_Maharashtra.jpg"
+                        alt="Panchgani" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Panchgani</h3>
+                        <p class="card-subtitle">Hill Station Magic</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Content: Himalayan Summers -->
+    <div id="himalayan-summers" class="tab-content">
+        <div class="grid-container">
+            <!-- Large featured card on left -->
+            <div class="travel-card featured-card" onclick="location.href='/planner'">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8d/Road_Padum_Zanskar_Range_Jun24_A7CR_00818.jpg/960px-Road_Padum_Zanskar_Range_Jun24_A7CR_00818.jpg"
+                    alt="Ladakh" class="card-bg">
+                <div class="card-overlay">
+                    <span class="badge bg-primary text-white mb-2" style="width: fit-content; font-size: 0.8rem;">BEST
+                        IN SUMMER</span>
+                    <h3 class="card-title">Ladakh Adventures</h3>
+                    <p class="card-subtitle">April - June</p>
+                </div>
+            </div>
+
+            <!-- Right grid -->
+            <div class="right-grid">
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Manali_City.jpg/960px-Manali_City.jpg"
+                        alt="Manali" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Manali</h3>
+                        <p class="card-subtitle">Pine Valleys</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Ancient_Temple%2C_Gulmarg.jpg/960px-Ancient_Temple%2C_Gulmarg.jpg"
+                        alt="Gulmarg" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Gulmarg</h3>
+                        <p class="card-subtitle">Kashmir Meadow</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/DarjeelingTrainFruitshop_%282%29.jpg/960px-DarjeelingTrainFruitshop_%282%29.jpg"
+                        alt="Darjeeling" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Darjeeling</h3>
+                        <p class="card-subtitle">Toy Train Views</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Buddha_statue_at_Buddha_Park_of_Ravangla%2C_Sikkim%2C_India_%281%29.jpg/960px-Buddha_statue_at_Buddha_Park_of_Ravangla%2C_Sikkim%2C_India_%281%29.jpg"
+                        alt="Sikkim" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Sikkim</h3>
+                        <p class="card-subtitle">Monastery Trails</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Landscape_of_Shimla_%2C_Himachal_Pradesh.jpg/960px-Landscape_of_Shimla_%2C_Himachal_Pradesh.jpg"
+                        alt="Shimla" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Shimla</h3>
+                        <p class="card-subtitle">Colonial Charm</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://images.unsplash.com/photo-1626027103135-e10c73aefee8?w=800&q=80"
+                        alt="Spiti Valley" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Spiti Valley</h3>
+                        <p class="card-subtitle">High Dessert</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Content: Festivals -->
+    <div id="festivals" class="tab-content">
+        <div class="grid-container">
+            <!-- Large featured card on left -->
+            <div class="travel-card featured-card" onclick="location.href='/planner'">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/The_Rangoli_of_Lights.jpg/960px-The_Rangoli_of_Lights.jpg"
+                    alt="Diwali" class="card-bg">
+                <div class="card-overlay">
+                    <span class="badge bg-primary text-white mb-2" style="width: fit-content; font-size: 0.8rem;">BEST
+                        FESTIVALS</span>
+                    <h3 class="card-title">Diwali Celebrations</h3>
+                    <p class="card-subtitle">October - November</p>
+                </div>
+            </div>
+
+            <!-- Right grid -->
+            <div class="right-grid">
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bf/Iskon_Temple%2C_Vrindawan.jpg/960px-Iskon_Temple%2C_Vrindawan.jpg"
+                        alt="Vrindavan" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Vrindavan</h3>
+                        <p class="card-subtitle">Holi Colors</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0_%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%9C%E0%A6%A8%E0%A7%80%E0%A6%A8_%E0%A6%A6%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%97%E0%A7%8B%E0%A7%8E%E0%A6%B8%E0%A6%AC_%E0%A7%A8%E0%A7%A6%E0%A7%A7%E0%A7%AE.jpg/960px-%E0%A6%AC%E0%A6%BE%E0%A6%97%E0%A6%AC%E0%A6%BE%E0%A6%9C%E0%A6%BE%E0%A6%B0_%E0%A6%B8%E0%A6%BE%E0%A6%B0%E0%A7%8D%E0%A6%AC%E0%A6%9C%E0%A6%A8%E0%A7%80%E0%A6%A8_%E0%A6%A6%E0%A7%81%E0%A6%B0%E0%A7%8D%E0%A6%97%E0%A7%8B%E0%A7%8E%E0%A6%B8%E0%A6%AC_%E0%A7%A8%E0%A7%A6%E0%A7%A7%E0%A7%AE.jpg"
+                        alt="Durga Puja" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Kolkata</h3>
+                        <p class="card-subtitle">Durga Puja Magic</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/%28A%29_Camel_Pushkar_fair.jpg/960px-%28A%29_Camel_Pushkar_fair.jpg"
+                        alt="Pushkar Fair" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Pushkar</h3>
+                        <p class="card-subtitle">Camel Fair</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Khairathabad_Vinayakudu_2021.jpg/960px-Khairathabad_Vinayakudu_2021.jpg"
+                        alt="Ganesh Chaturthi" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Mumbai</h3>
+                        <p class="card-subtitle">Ganesh Chaturthi</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Onapookkalam.jpg/960px-Onapookkalam.jpg"
+                        alt="Onam" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Kerala</h3>
+                        <p class="card-subtitle">Onam Festival</p>
+                    </div>
+                </div>
+
+                <div class="travel-card small-card" onclick="location.href='/planner'">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Hornbill_Dance.jpg/800px-Hornbill_Dance.jpg"
+                        alt="Hornbill Festival" class="card-bg">
+                    <div class="card-overlay">
+                        <h3 class="card-title">Nagaland</h3>
+                        <p class="card-subtitle">Hornbill Festival</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Vanilla JS for Tab Switching -->
+<script>
+    function openTab(evt, regionName) {
+        // Hide all tab content
+        const tabContents = document.getElementsByClassName("tab-content");
+        for (let i = 0; i < tabContents.length; i++) {
+            tabContents[i].style.display = "none";
+            tabContents[i].classList.remove("active");
+        }
+
+        // Remove active class from all buttons
+        const tabBtns = document.getElementsByClassName("tab-btn");
+        for (let i = 0; i < tabBtns.length; i++) {
+            tabBtns[i].classList.remove("active");
+        }
+
+        // Show current tab and add active class to button
+        const currentTab = document.getElementById(regionName);
+        currentTab.style.display = "block";
+        // trigger reflow for animation
+        void currentTab.offsetWidth;
+        currentTab.classList.add("active");
+
+        evt.currentTarget.classList.add("active");
+    }
+</script>
+
+<!-- Thematic Logic Integrated: "Travel by Interest" -->
+<section class="inspiration-section bg-light">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h6 class="text-primary text-uppercase fw-bold m-0 tracking-wide">Travel by Interest</h6>
+                <h2 class="section-title m-0">What's Your Travel Vibe?</h2>
+            </div>
+            <a href="/planner" class="btn btn-outline-primary rounded-pill px-4">View All Interests</a>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="article-card">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Evening_view%2C_City_Palace%2C_Udaipur.jpg/960px-Evening_view%2C_City_Palace%2C_Udaipur.jpg"
+                        alt="Taj Mahal Palace">
+                    <div class="article-content">
+                        <span class="article-category">Royal Heritage</span>
+                        <h3 class="article-title">Palaces of Rajasthan</h3>
+                        <p class="article-excerpt">Live like a Maharaja and explore the opulent history of India's
+                            golden
+                            desert forts.</p>
+                        <a href="/planner" class="read-more">Explore Heritage <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="article-card">
+                    <img src="https://images.unsplash.com/photo-1588392382834-a891154bca4d?w=800&q=80"
+                        alt="Tiger Safari">
+                    <div class="article-content">
+                        <span class="article-category">Wildlife & Nature</span>
+                        <h3 class="article-title">Tiger Safaris</h3>
+                        <p class="article-excerpt">Track the majestic Bengal Tiger and spot rare leopards in Ranthambore
+                            and Bandhavgarh.</p>
+                        <a href="/planner" class="read-more">Explore Wildlife <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="article-card">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/Trayambakeshwar_Temple_VK.jpg/960px-Trayambakeshwar_Temple_VK.jpg"
+                        alt="Yoga in Rishikesh">
+                    <div class="article-content">
+                        <span class="article-category">Spiritual & Wellness</span>
+                        <h3 class="article-title">Ashrams of Rishikesh</h3>
+                        <p class="article-excerpt">Find inner peace and master ancient yoga techniques in the Yoga
+                            Capital of the World.</p>
+                        <a href="/planner" class="read-more">Explore Wellness <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Editorial Logic Integrated: "Latest Indian Stories" Carousel -->
+<section class="inspiration-section">
+    <div class="container overflow-hidden">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <h6 class="text-primary text-uppercase fw-bold m-0 tracking-wide">Read</h6>
+                <h2 class="section-title m-0">Latest Travel Stories</h2>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-secondary rounded-circle" style="width: 40px; height: 40px;"><i
+                        class="fas fa-chevron-left"></i></button>
+                <button class="btn btn-outline-secondary rounded-circle" style="width: 40px; height: 40px;"><i
+                        class="fas fa-chevron-right"></i></button>
+            </div>
+        </div>
+
+        <!-- Horizontal Scroll Container -->
+        <div class="d-flex overflow-auto pb-4 custom-scrollbar gap-4" style="scroll-snap-type: x mandatory;">
+            <!-- Story Card 1 -->
+            <div class="article-card" style="min-width: 350px; scroll-snap-align: start;">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Dahi_puri%2C_Doi_phuchka.jpg/960px-Dahi_puri%2C_Doi_phuchka.jpg"
+                    alt="Delhi Food" style="height: 220px;">
+                <div class="article-content bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="article-category text-primary fw-bold small">Food & Drink</span>
+                        <span class="text-muted small"><i class="far fa-clock me-1"></i> 5 min read</span>
+                    </div>
+                    <h3 class="article-title fs-5 mb-3" style="font-family: 'Playfair Display', serif;">The Ultimate
+                        Guide to Old Delhi Street Food</h3>
+                    <a href="/planner"
+                        class="read-more small fw-bold text-dark text-decoration-none border-bottom border-dark pb-1">READ
+                        STORY</a>
+                </div>
+            </div>
+
+            <!-- Story Card 2 -->
+            <div class="article-card" style="min-width: 350px; scroll-snap-align: start;">
+                <img src="https://images.unsplash.com/photo-1626027103135-e10c73aefee8?w=800&q=80"
+                    alt="Spiti Roadtrip" style="height: 220px;">
+                <div class="article-content bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="article-category text-primary fw-bold small">Road Trips</span>
+                        <span class="text-muted small"><i class="far fa-clock me-1"></i> 8 min read</span>
+                    </div>
+                    <h3 class="article-title fs-5 mb-3" style="font-family: 'Playfair Display', serif;">Navigating the
+                        treacherous roads of Spiti Valley</h3>
+                    <a href="/planner"
+                        class="read-more small fw-bold text-dark text-decoration-none border-bottom border-dark pb-1">READ
+                        STORY</a>
+                </div>
+            </div>
+
+            <!-- Story Card 3 -->
+            <div class="article-card" style="min-width: 350px; scroll-snap-align: start;">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Taj_Mahal_%28Edited%29.jpeg/960px-Taj_Mahal_%28Edited%29.jpeg"
+                    alt="Taj Mahal" style="height: 220px;">
+                <div class="article-content bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="article-category text-primary fw-bold small">Itineraries</span>
+                        <span class="text-muted small"><i class="far fa-clock me-1"></i> 12 min read</span>
+                    </div>
+                    <h3 class="article-title fs-5 mb-3" style="font-family: 'Playfair Display', serif;">How to do the
+                        Golden Triangle in One Week</h3>
+                    <a href="/planner"
+                        class="read-more small fw-bold text-dark text-decoration-none border-bottom border-dark pb-1">READ
+                        STORY</a>
+                </div>
+            </div>
+
+            <!-- Story Card 4 -->
+            <div class="article-card" style="min-width: 350px; scroll-snap-align: start;">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/House_Boat_DSW.jpg/960px-House_Boat_DSW.jpg"
+                    alt="Kerala Houseboat" style="height: 220px;">
+                <div class="article-content bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="article-category text-primary fw-bold small">Wellness</span>
+                        <span class="text-muted small"><i class="far fa-clock me-1"></i> 6 min read</span>
+                    </div>
+                    <h3 class="article-title fs-5 mb-3" style="font-family: 'Playfair Display', serif;">Finding
+                        tranquility in Kerala's backwaters</h3>
+                    <a href="/planner"
+                        class="read-more small fw-bold text-dark text-decoration-none border-bottom border-dark pb-1">READ
+                        STORY</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Interactive Map and Multi-Image Gallery -->
+<section class="explore-map-section">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h6 class="text-primary text-uppercase fw-bold tracking-wide">Visual Explorer</h6>
+            <h2 class="section-title">See the World, Point by Point</h2>
+            <p class="text-muted mx-auto" style="max-width: 600px;">Explore our curated destinations across India
+                through visually stunning photography and our interactive maps routing system.</p>
+        </div>
+
+        <div class="map-gallery-container bg-white rounded-4 shadow-sm p-3 p-md-4 border">
+            <!-- Left Side: Interactive Map -->
+            <div class="map-wrapper">
+                <div id="explore-map"></div>
+                {% if not api_key %}
+                <div
+                    class="position-absolute top-50 start-50 translate-middle text-center p-4 bg-white rounded shadow-sm z-index-10">
+                    <i class="fas fa-map-marked-alt fa-3x text-muted mb-3"></i>
+                    <h5 class="fw-bold">Interactive Map Offline</h5>
+                    <p class="text-muted small mb-0">Google Maps API Key not available.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Side: Multiple Image Mosaic -->
+            <div class="image-mosaic">
+                <div class="mosaic-item">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Mysore_Palace_Morning.jpg/960px-Mysore_Palace_Morning.jpg"
+                        alt="Indian Architecture">
+                    <div class="position-absolute bottom-0 start-0 w-100 p-3 bg-dark bg-opacity-50 text-white">
+                        <h5 class="fw-bold mb-0" style="font-family: 'Playfair Display', serif;">Mysore Palace</h5>
+                    </div>
+                </div>
+                <div class="mosaic-item">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Munnar_Overview.jpg/960px-Munnar_Overview.jpg"
+                        alt="Tea Gardens">
+                </div>
+                <div class="mosaic-item">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Himalayas_and_allied_ranges_NASA_Landsat_showing_the_eight_thousanders%2C_annotated_with_major_rivers.jpg/960px-Himalayas_and_allied_ranges_NASA_Landsat_showing_the_eight_thousanders%2C_annotated_with_major_rivers.jpg"
+                        alt="Himalayas">
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-5">
+            <a href="{{ url_for('planner_route') }}"
+                class="btn btn-primary btn-lg rounded-pill px-5 py-3 shadow-md fw-bold">
+                Open Interactive Trip Planner <i class="fas fa-map-location-dot ms-2"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Travel Tools & Features -->
+<section class="py-5" style="background-color: var(--bg-main);">
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <h6 class="text-primary text-uppercase fw-bold" style="color: var(--primary-color) !important;">Travel Tools
+            </h6>
+            <h2 class="section-title">Everything You Need To Travel</h2>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <a href="{{ url_for('feature_details', feature_id='routing') }}"
+                    class="text-decoration-none text-dark d-block h-100">
+                    <div class="glass-panel h-100 p-4 border-0 text-center"
+                        style="transition: transform 0.3s ease; box-shadow: var(--shadow-sm);">
+                        <div class="feature-icon mx-auto"
+                            style="color: var(--primary-color); background: rgba(255,107,0,0.1); width: 80px; height: 80px; font-size: 2rem;">
+                            <i class="fas fa-route"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3 mt-4" style="color: var(--text-main);">Intelligent Routing</h4>
+                        <p class="text-muted">Compare driving, walking, and transit options. View duration, distance,
+                            and alternative routes instantly.</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a href="{{ url_for('feature_details', feature_id='voice') }}"
+                    class="text-decoration-none text-dark d-block h-100">
+                    <div class="glass-panel h-100 p-4 border-0 text-center"
+                        style="transition: transform 0.3s ease; box-shadow: var(--shadow-sm);">
+                        <div class="feature-icon mx-auto"
+                            style="color: var(--primary-color); background: rgba(255,107,0,0.1); width: 80px; height: 80px; font-size: 2rem;">
+                            <i class="fas fa-microphone-alt"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3 mt-4" style="color: var(--text-main);">Vocal AI Assistant</h4>
+                        <p class="text-muted">Put your phone away. Our browser-based speech synthesis guides you
+                            turn-by-turn naturally.</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-4">
+                <a href="{{ url_for('feature_details', feature_id='discovery') }}"
+                    class="text-decoration-none text-dark d-block h-100">
+                    <div class="glass-panel h-100 p-4 border-0 text-center"
+                        style="transition: transform 0.3s ease; box-shadow: var(--shadow-sm);">
+                        <div class="feature-icon mx-auto"
+                            style="color: var(--primary-color); background: rgba(255,107,0,0.1); width: 80px; height: 80px; font-size: 2rem;">
+                            <i class="fas fa-store"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3 mt-4" style="color: var(--text-main);">Nearby Discovery</h4>
+                        <p class="text-muted">Discover top-rated hotels, restaurants, and attractions around your
+                            location using the Google Places engine.</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+{% if api_key %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+    window.LOCATIONIQ_API_KEY = "{{ api_key }}";
+    // Initialize the small explore map on the homepage
+    document.addEventListener("DOMContentLoaded", function () {
+        if (typeof L !== 'undefined') {
+            const map = L.map("explore-map", {
+                zoomControl: false,
+                attributionControl: false
+            }).setView([20.5937, 78.9629], 4);
+            
+            L.tileLayer(`https://{s}-tiles.locationiq.com/v3/streets/r/{z}/{x}/{y}.png?key=${window.LOCATIONIQ_API_KEY}`, {
+                subdomains: ['a', 'b', 'c', 'd']
+            }).addTo(map);
+
+            // Add some dummy markers for visual interest
+            const locations = [
+                { lat: 28.6139, lng: 77.2090, title: "Delhi" },
+                { lat: 19.0760, lng: 72.8777, title: "Mumbai" },
+                { lat: 12.9716, lng: 77.5946, title: "Bangalore" },
+                { lat: 22.5726, lng: 88.3639, title: "Kolkata" },
+                { lat: 15.2993, lng: 74.1240, title: "Goa" },
+                { lat: 27.1751, lng: 78.0421, title: "Agra" }
+            ];
+
+            const customIcon = L.divIcon({
+                className: 'custom-div-icon',
+                html: "<div style='background-color:#ff6b00; width:12px; height:12px; border-radius:50%; border:2px solid white; box-shadow:0 0 4px rgba(0,0,0,0.3);'></div>",
+                iconSize: [12, 12],
+                iconAnchor: [6, 6]
+            });
+
+            locations.forEach(loc => {
+                L.marker([loc.lat, loc.lng], {
+                    icon: customIcon,
+                    title: loc.title
+                }).addTo(map);
+            });
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,349 @@
+{% extends "base.html" %}
+
+{% block title %}Anti-Gravity Assistant{% endblock %}
+
+{% block extra_css %}
+<style>
+    .lab-grade-container {
+        background-color: #050b14;
+        color: #e2e8f0;
+        min-height: calc(100vh - 70px);
+        font-family: 'Inter', sans-serif;
+    }
+    .lab-card {
+        background: #0f172a;
+        border: 1px solid #1e293b;
+        border-radius: 16px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7), 0 0 40px rgba(99, 102, 241, 0.1);
+    }
+    .lab-input {
+        background-color: #1e293b !important;
+        border: 1px solid #334155 !important;
+        color: #f8fafc !important;
+        font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+        font-size: 0.95rem;
+        resize: vertical;
+        border-radius: 8px;
+    }
+    .lab-input:focus {
+        box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.4) !important;
+        border-color: #818cf8 !important;
+    }
+    .lab-input::placeholder {
+        color: #64748b !important;
+    }
+    .lab-btn-primary {
+        background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+        border: 1px solid #4338ca;
+        color: white;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+    .lab-btn-primary:hover {
+        background: linear-gradient(135deg, #4338ca 0%, #312e81 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.4);
+    }
+    .lab-btn-secondary {
+        background: transparent;
+        color: #cbd5e1;
+        border: 1px solid #475569;
+        transition: all 0.2s ease;
+    }
+    .lab-btn-secondary:hover:not(.disabled) {
+        background: rgba(255, 255, 255, 0.05);
+        color: white;
+        border-color: #94a3b8;
+    }
+    
+    .status-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 10px;
+        transition: all 0.3s ease;
+    }
+    .status-idle { background-color: #64748b; }
+    .status-active { background-color: #10b981; box-shadow: 0 0 12px #10b981; }
+    .status-paused { background-color: #f59e0b; box-shadow: 0 0 12px rgba(245, 158, 11, 0.5); }
+    
+    .wave-animation {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 24px;
+        opacity: 0.2;
+        transition: opacity 0.3s;
+    }
+    .wave-animation.playing {
+        opacity: 1;
+    }
+    .wave-animation.playing .wave-bar {
+        animation: wave 1.2s ease-in-out infinite;
+    }
+    .wave-bar {
+        width: 4px;
+        height: 20%;
+        background-color: #818cf8;
+        border-radius: 2px;
+        transition: height 0.3s;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.4s; }
+    
+    @keyframes wave {
+        0%, 100% { height: 20%; }
+        50% { height: 100%; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="lab-grade-container pt-5 pb-5 mt-5">
+    <div class="container pb-5 mt-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="text-center mb-5">
+                    <h2 class="fw-bold mb-2" style="letter-spacing: 3px; color: #f1f5f9; font-family: 'Inter', sans-serif;">
+                        <i class="fas fa-atom me-3" style="color: #818cf8;"></i>ANTI-GRAVITY RESEARCH
+                    </h2>
+                    <p class="text-muted text-uppercase tracking-wide" style="letter-spacing: 2px; font-size: 0.9rem;">Intelligent Voice Synthesis Terminal</p>
+                </div>
+
+                <div class="lab-card p-4 p-md-5 mb-4 position-relative overflow-hidden">
+                    <!-- Subtle ambient lighting -->
+                    <div class="position-absolute top-0 start-50 translate-middle" style="width: 400px; height: 400px; background: radial-gradient(circle, rgba(79,70,229,0.08) 0%, rgba(15,23,42,0) 70%); border-radius: 50%; pointer-events: none;"></div>
+                    
+                    <div class="d-flex justify-content-between align-items-center border-bottom pb-4 mb-4" style="border-color: #334155 !important;">
+                        <div class="d-flex align-items-center">
+                            <span id="systemStatus" class="status-indicator status-idle"></span>
+                            <span id="systemStatusText" class="text-uppercase small fw-bold" style="color: #94a3b8; letter-spacing: 1.5px;">System Ready</span>
+                        </div>
+                        <div class="wave-animation" id="waveAnim">
+                            <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="researchInput" class="form-label text-uppercase small fw-bold mb-2" style="color: #818cf8; letter-spacing: 1px;">Scientific Data Input</label>
+                        <textarea class="form-control lab-input p-4 shadow-none" id="researchInput" rows="6" placeholder="Enter research notes, telemetry data, or equations for processing..."></textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div class="d-flex gap-2">
+                            <button id="btnPlayPause" class="btn lab-btn-secondary px-4 fw-bold disabled d-flex align-items-center gap-2">
+                                <i class="fas fa-play" id="iconPlayPause"></i> <span id="textPlayPause">Play</span>
+                            </button>
+                            <button id="btnStop" class="btn lab-btn-secondary px-3 disabled">
+                                <i class="fas fa-stop"></i>
+                            </button>
+                        </div>
+                        <button id="btnSubmit" class="btn lab-btn-primary px-5 py-2 fw-bold text-uppercase d-flex align-items-center gap-2" style="letter-spacing: 1px;">
+                            <i class="fas fa-microchip"></i> Synthesize
+                        </button>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <p class="small" style="color: #475569;">
+                        <i class="fas fa-shield-alt me-2"></i>Data remains local. Processed securely via device native synth API.
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const researchInput = document.getElementById('researchInput');
+    const btnSubmit = document.getElementById('btnSubmit');
+    const btnPlayPause = document.getElementById('btnPlayPause');
+    const btnStop = document.getElementById('btnStop');
+    const iconPlayPause = document.getElementById('iconPlayPause');
+    const textPlayPause = document.getElementById('textPlayPause');
+    const systemStatus = document.getElementById('systemStatus');
+    const systemStatusText = document.getElementById('systemStatusText');
+    const waveAnim = document.getElementById('waveAnim');
+    
+    const synth = window.speechSynthesis;
+    let currentUtterance = null;
+    let keepAliveTimer = null;
+    let isSynthPaused = false;
+
+    // Retrieve a highly professional, intelligent female voice
+    function getFemaleVoice() {
+        const voices = synth.getVoices();
+        // Priority list for a sophisticated researcher voice
+        const preferredNames = ['google uk english female', 'samantha', 'victoria', 'zira', 'amy', 'female'];
+        let femaleVoice = null;
+        
+        for (let name of preferredNames) {
+            femaleVoice = voices.find(v => v.lang.startsWith('en') && v.name.toLowerCase().includes(name));
+            if (femaleVoice) break;
+        }
+        
+        // Fallback to any english voice if no specific female voice found
+        if (!femaleVoice) femaleVoice = voices.find(v => v.lang.startsWith('en'));
+        return femaleVoice;
+    }
+
+    // Prevents SpeechSynthesis cutting off long texts (Chrome/Win bug)
+    function keepAlive() {
+        if (keepAliveTimer) clearTimeout(keepAliveTimer);
+        keepAliveTimer = setTimeout(() => {
+            // Only resume if it was actively speaking. We do NOT resume if the user intentionally paused.
+            if (synth.speaking && !isSynthPaused) {
+                synth.pause();
+                synth.resume();
+                keepAlive();
+            }
+        }, 10000);
+    }
+
+    function stopKeepAlive() {
+        if (keepAliveTimer) clearTimeout(keepAliveTimer);
+    }
+
+    function updateUI(state) {
+        if (state === 'idle') {
+            systemStatus.className = 'status-indicator status-idle';
+            systemStatusText.innerText = 'System Ready';
+            systemStatusText.style.color = '#94a3b8';
+            waveAnim.classList.remove('playing');
+            
+            iconPlayPause.className = 'fas fa-play';
+            textPlayPause.innerText = 'Play';
+            btnPlayPause.classList.add('disabled');
+            btnStop.classList.add('disabled');
+            isSynthPaused = false;
+        } else if (state === 'playing') {
+            systemStatus.className = 'status-indicator status-active';
+            systemStatusText.innerText = 'Synthesizing Data';
+            systemStatusText.style.color = '#10b981';
+            waveAnim.classList.add('playing');
+            
+            iconPlayPause.className = 'fas fa-pause';
+            textPlayPause.innerText = 'Pause';
+            btnPlayPause.classList.remove('disabled');
+            btnStop.classList.remove('disabled');
+        } else if (state === 'paused') {
+            systemStatus.className = 'status-indicator status-paused';
+            systemStatusText.innerText = 'System Paused';
+            systemStatusText.style.color = '#f59e0b';
+            waveAnim.classList.remove('playing');
+            
+            iconPlayPause.className = 'fas fa-play';
+            textPlayPause.innerText = 'Resume';
+            btnPlayPause.classList.remove('disabled');
+            btnStop.classList.remove('disabled');
+        }
+    }
+
+    function readText(text) {
+        // Cancel any current utterance before starting new
+        if (synth.speaking || synth.pending) {
+            synth.cancel();
+            stopKeepAlive();
+        }
+
+        currentUtterance = new SpeechSynthesisUtterance(text);
+        
+        // Anti-Gravity Professional Female Tone settings
+        const voice = getFemaleVoice();
+        if (voice) {
+            currentUtterance.voice = voice;
+        }
+        currentUtterance.rate = 1.0; // Clear, lab-grade pacing
+        currentUtterance.pitch = 1.0; 
+        
+        currentUtterance.onstart = () => {
+            isSynthPaused = false;
+            updateUI('playing');
+            keepAlive();
+        };
+
+        currentUtterance.onend = () => {
+            stopKeepAlive();
+            updateUI('idle');
+        };
+
+        currentUtterance.onerror = (e) => {
+            // "interrupted" error is naturally thrown when cancel() is called, so we ignore it
+            if (e.error !== 'interrupted') {
+                console.error('SpeechSynthesis Error:', e);
+            }
+            stopKeepAlive();
+            updateUI('idle');
+        };
+
+        currentUtterance.onpause = () => {
+            isSynthPaused = true;
+            updateUI('paused');
+        };
+
+        currentUtterance.onresume = () => {
+            isSynthPaused = false;
+            updateUI('playing');
+            keepAlive();
+        };
+
+        synth.speak(currentUtterance);
+    }
+
+    // Handling submission of text
+    function processInput() {
+        const textToRead = researchInput.value.trim();
+        if (!textToRead) return;
+        
+        // Automatically clear text box as requested for a clean interface
+        researchInput.value = '';
+        
+        readText(textToRead);
+    }
+
+    // Submit button event listener
+    btnSubmit.addEventListener('click', processInput);
+
+    // Enter key event listener (shift+enter for new line, enter to submit)
+    researchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault(); // prevent new line from being added
+            processInput();
+        }
+    });
+
+    // Precise Play/Pause logic
+    btnPlayPause.addEventListener('click', () => {
+        // Only do something if there is an active speech system state
+        if (!synth.speaking && !synth.paused) return;
+
+        if (isSynthPaused) {
+            // Resumes from exact word where it was paused
+            synth.resume();
+        } else {
+            // Stops instantly
+            synth.pause();
+        }
+    });
+
+    // Full stop logic
+    btnStop.addEventListener('click', () => {
+        synth.cancel();
+        stopKeepAlive();
+        updateUI('idle');
+    });
+    
+    // Some browsers need this to fetch voices properly immediately
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+        speechSynthesis.addEventListener('voiceschanged', getFemaleVoice);
+    }
+});
+</script>
+{% endblock %}

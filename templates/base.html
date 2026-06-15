@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Online Tourist Guide{% endblock %}</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('index_route') }}">
+                <i class="fas fa-compass text-primary"></i>
+                <span>Smart Tourist Guide</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarColor">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarColor">
+                <ul class="navbar-nav w-100 mb-2 mb-lg-0 align-items-center">
+
+                    <!-- MEGA MENU: EXPLORE INDIA -->
+                    <li class="nav-item dropdown position-static me-auto">
+                        <a class="nav-link fw-bold" href="#" id="exploreIndiaDropdown" role="button"
+                            data-bs-toggle="dropdown" aria-expanded="false"
+                            style="font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--primary-color) !important;">
+                            Explore India <i class="fas fa-chevron-down ms-1" style="font-size: 0.8rem;"></i>
+                        </a>
+                        <div class="dropdown-menu mega-menu w-100 p-0 shadow-lg border-0 mt-0"
+                            aria-labelledby="exploreIndiaDropdown">
+                            <div class="container-fluid p-0">
+                                <div class="row g-0">
+                                    <!-- Left Sidebar Tabs -->
+                                    <div class="col-lg-2 p-3" style="background-color: #f3f4f6;">
+                                        <ul class="nav flex-column feature-nav nav-pills" id="mega-pills-tab"
+                                            role="tablist">
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link active text-start w-100 rounded-0"
+                                                    data-bs-toggle="pill" data-bs-target="#mega-trending" type="button"
+                                                    role="tab">TRENDING</button>
+                                            </li>
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link text-start w-100 rounded-0"
+                                                    data-bs-toggle="pill" data-bs-target="#mega-north" type="button"
+                                                    role="tab">NORTH INDIA</button>
+                                            </li>
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link text-start w-100 rounded-0"
+                                                    data-bs-toggle="pill" data-bs-target="#mega-south" type="button"
+                                                    role="tab">SOUTH INDIA</button>
+                                            </li>
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link text-start w-100 rounded-0"
+                                                    data-bs-toggle="pill" data-bs-target="#mega-heritage" type="button"
+                                                    role="tab">HERITAGE</button>
+                                            </li>
+                                            <li class="nav-item" role="presentation">
+                                                <button class="nav-link text-start w-100 rounded-0"
+                                                    data-bs-toggle="pill" data-bs-target="#mega-nature" type="button"
+                                                    role="tab">NATURE & WILDLIFE</button>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <!-- Middle Content Area -->
+                                    <div class="col-lg-7 p-4 bg-white">
+                                        <div class="tab-content" id="mega-pills-tabContent">
+                                            <!-- Trending Tab -->
+                                            <div class="tab-pane show active" id="mega-trending" role="tabpanel">
+                                                <div class="row">
+                                                    <div class="col-md-4">
+                                                        <h6 class="mega-list-title">OUR FAVORITE PLACES</h6>
+                                                        <ul class="list-unstyled mega-link-list">
+                                                            <li><a href="{{ url_for('planner_route', destination='Goa Beaches') }}">Goa Beaches</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Jaipur City') }}">Jaipur City</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Kerala Backwaters') }}">Kerala Backwaters</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Varanasi Ghats') }}">Varanasi Ghats <i
+                                                                        class="fas fa-arrow-right text-primary float-end mt-1"></i></a>
+                                                            </li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Agra Taj Mahal') }}">Agra Taj Mahal</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Udaipur Lakes') }}">Udaipur Lakes</a></li>
+                                                        </ul>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <h6 class="mega-list-title">WHERE TO GO THIS SUMMER</h6>
+                                                        <ul class="list-unstyled mega-link-list">
+                                                            <li><a href="{{ url_for('planner_route', destination='Ladakh') }}">Ladakh</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Manali') }}">Manali</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Spiti Valley') }}">Spiti Valley</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Darjeeling') }}">Darjeeling</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Auli') }}">Auli</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Kashmir') }}">Kashmir</a></li>
+                                                        </ul>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <h6 class="mega-list-title">WHERE TO GO THIS WINTER</h6>
+                                                        <ul class="list-unstyled mega-link-list">
+                                                            <li><a href="{{ url_for('planner_route', destination='Rann of Kutch') }}">Rann of Kutch</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Andaman Islands') }}">Andaman Islands</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Jaisalmer') }}">Jaisalmer</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Munnar') }}">Munnar</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Pondicherry') }}">Pondicherry</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Hampi') }}">Hampi</a></li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                                <div class="mt-4 pt-2 border-top">
+                                                    <a href="#" class="text-dark fw-bold text-decoration-none"
+                                                        style="font-size: 0.85rem;">VIEW ALL DESTINATIONS</a>
+                                                </div>
+                                            </div>
+                                            <!-- North India Tab -->
+                                            <div class="tab-pane" id="mega-north" role="tabpanel">
+                                                <div class="row">
+                                                    <div class="col-md-4">
+                                                        <h6 class="mega-list-title">TOP CITIES</h6>
+                                                        <ul class="list-unstyled mega-link-list">
+                                                            <li><a href="{{ url_for('planner_route', destination='New Delhi') }}">New Delhi</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Amritsar') }}">Amritsar</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Chandigarh') }}">Chandigarh</a></li>
+                                                        </ul>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <h6 class="mega-list-title">HILL STATIONS</h6>
+                                                        <ul class="list-unstyled mega-link-list">
+                                                            <li><a href="{{ url_for('planner_route', destination='Shimla') }}">Shimla</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Nainital') }}">Nainital</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Mussoorie') }}">Mussoorie</a></li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- South India Tab -->
+                                            <div class="tab-pane" id="mega-south" role="tabpanel">
+                                                <div class="row">
+                                                    <div class="col-md-4">
+                                                        <h6 class="mega-list-title">KARNATAKA</h6>
+                                                        <ul class="list-unstyled mega-link-list">
+                                                            <li><a href="{{ url_for('planner_route', destination='Bengaluru') }}">Bengaluru</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Mysore') }}">Mysore</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Coorg') }}">Coorg</a></li>
+                                                        </ul>
+                                                    </div>
+                                                    <div class="col-md-4">
+                                                        <h6 class="mega-list-title">TAMIL NADU</h6>
+                                                        <ul class="list-unstyled mega-link-list">
+                                                            <li><a href="{{ url_for('planner_route', destination='Chennai') }}">Chennai</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Ooty') }}">Ooty</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Madurai') }}">Madurai</a></li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- Heritage Tab -->
+                                            <div class="tab-pane" id="mega-heritage" role="tabpanel">
+                                                <div class="row">
+                                                    <div class="col-md-4">
+                                                        <h6 class="mega-list-title">UNESCO SITES</h6>
+                                                        <ul class="list-unstyled mega-link-list">
+                                                            <li><a href="{{ url_for('planner_route', destination='Taj Mahal') }}">Taj Mahal</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Hampi Ruins') }}">Hampi Ruins</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Ajanta Ellora') }}">Ajanta Ellora</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Khajuraho') }}">Khajuraho</a></li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- Nature Tab -->
+                                            <div class="tab-pane" id="mega-nature" role="tabpanel">
+                                                <div class="row">
+                                                    <div class="col-md-4">
+                                                        <h6 class="mega-list-title">NATIONAL PARKS</h6>
+                                                        <ul class="list-unstyled mega-link-list">
+                                                            <li><a href="{{ url_for('planner_route', destination='Jim Corbett') }}">Jim Corbett</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Ranthambore') }}">Ranthambore</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Kaziranga') }}">Kaziranga</a></li>
+                                                            <li><a href="{{ url_for('planner_route', destination='Kanha') }}">Kanha</a></li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Right Action Area -->
+                                    <div class="col-lg-3 p-4 bg-white border-start">
+                                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7f/Ranthambore_National_Park.JPG/800px-Ranthambore_National_Park.JPG"
+                                            class="img-fluid rounded mb-3 w-100"
+                                            style="height: 180px; object-fit: cover;" alt="Incredible India">
+                                        <h4 class="fw-bold mb-2">Not sure where to start?</h4>
+                                        <p class="small text-muted mb-4">Get inspired by destinations chosen in this
+                                            year's Best in Travel list.</p>
+                                        <a href="{{ url_for('planner_route') }}" class="btn btn-dark w-100 rounded-1 fw-bold py-2"
+                                            style="background-color: #1f2937; letter-spacing: 1px;">START
+                                            DISCOVERING</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+
+                    {% if session.user_id %}
+                    <li class="nav-item">
+                        <span class="nav-link fw-bold">Hi, {{ session.user_name }}</span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('dashboard_route') }}">Dashboard</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('planner_route') }}">Plan Trip</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-danger" href="{{ url_for('logout_route') }}">Logout <i
+                                class="fas fa-sign-out-alt"></i></a>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('login_route') }}">Login</a>
+                    </li>
+                    <li class="nav-item ms-2">
+                        <a class="btn btn-primary btn-sm px-3" href="{{ url_for('register_route') }}">Register</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages Container -->
+    <div id="flash-container" class="position-fixed top-0 end-0 p-3" style="z-index: 1050; margin-top: 70px;">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show glass-panel shadow-sm" role="alert">
+            <i class="fas fa-info-circle me-2"></i>{{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Sleek Magazine Footer -->
+    <footer class="mt-auto py-5 relative border-top" style="background-color: var(--bg-main); color: var(--text-main);">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-lg-4 col-md-12 mb-4 mb-lg-0">
+                    <h5 class="fw-bold mb-3 d-flex align-items-center gap-2"
+                        style="font-family: 'Playfair Display', serif; font-size: 1.5rem;">
+                        <i class="fas fa-compass" style="color: var(--primary-color);"></i> Smart Tourist Guide
+                    </h5>
+                    <p class="mb-0" style="color: var(--text-muted); max-width: 300px;">
+                        Your ultimate travel companion. Editorial-quality destination guides, intelligent routing, and
+                        AI-powered discovery.
+                    </p>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <h5 class="fw-bold mb-3" style="font-family: 'Playfair Display', serif;">Explore</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#"
+                                class="text-decoration-none hover-primary" style="color: var(--text-muted);">Destinations</a></li>
+                        <li class="mb-2"><a href="#" class="text-decoration-none hover-primary" style="color: var(--text-muted);">Travel
+                                Guides</a></li>
+                        <li class="mb-2"><a href="#"
+                                class="text-decoration-none hover-primary" style="color: var(--text-muted);">Inspiration</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-4">
+                    <h5 class="fw-bold mb-3" style="font-family: 'Playfair Display', serif;">Plan</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#" class="text-decoration-none hover-primary" style="color: var(--text-muted);">Smart
+                                Routing</a></li>
+                        <li class="mb-2"><a href="#" class="text-decoration-none hover-primary" style="color: var(--text-muted);">Nearby
+                                Places</a></li>
+                        <li class="mb-2"><a href="#" class="text-decoration-none hover-primary" style="color: var(--text-muted);">AI Voice
+                                Assistant</a></li>
+                    </ul>
+                </div>
+                <!-- Emergency Contacts -->
+                <div class="col-lg-4 col-md-4">
+                    <h5 class="fw-bold mb-3" style="font-family: 'Playfair Display', serif;">Emergency & Support</h5>
+                    <ul class="list-unstyled" style="color: var(--text-muted);">
+                        <li class="mb-2 small"><i class="fas fa-envelope fa-fw me-2" style="color: var(--primary-color);"></i>help@smarttourist.in</li>
+                        <li class="mb-2 small"><i class="fas fa-phone-alt fa-fw me-2" style="color: var(--primary-color);"></i>Tourist Helpline: 1363</li>
+                        <li class="mb-2 small"><i class="fas fa-shield-alt fa-fw me-2" style="color: var(--primary-color);"></i>Police: 100 / 112</li>
+                        <li class="mb-2 small"><i class="fas fa-ambulance fa-fw me-2" style="color: var(--primary-color);"></i>Hospital / Ambulance: 108</li>
+                        <li class="mb-2 small"><i class="fas fa-fire-extinguisher fa-fw me-2" style="color: var(--primary-color);"></i>Fire Brigade: 101</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4" style="border-color: var(--glass-border);">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <p class="small mb-0" style="color: var(--text-muted);">&copy; 2026 Smart Tourist Guide. All rights reserved.</p>
+                <div class="d-flex gap-3">
+                    <a href="#" class="hover-primary" style="color: var(--text-muted);"><i class="fab fa-instagram fa-lg"></i></a>
+                    <a href="#" class="hover-primary" style="color: var(--text-muted);"><i class="fab fa-twitter fa-lg"></i></a>
+                    <a href="#" class="hover-primary" style="color: var(--text-muted);"><i class="fab fa-facebook-f fa-lg"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <style>
+        .hover-primary {
+            transition: color 0.3s;
+        }
+
+        .hover-primary:hover {
+            color: var(--primary-color) !important;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+    </style>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

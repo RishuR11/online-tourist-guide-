@@ -1,0 +1,26 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Databases
+*.db
+*.sqlite3
+
+# Environments
+.env
+.venv
+venv/
+ENV/
+
+# Logs
+*.log
+app.log
+
+# Static assets (dynamic speech files)
+static/audio/*.mp3
+
+# Project configurations / caches
+.pyre/
+.pytest_cache/

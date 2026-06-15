@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Online Tourist Guide - {{ feature.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 fade-in">
+            <div class="card shadow rounded-4 border-0 overflow-hidden">
+                <div class="card-header bg-white text-center border-0 pt-5 pb-0">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-4"
+                        style="width: 80px; height: 80px; background: linear-gradient(135deg, rgba(2, 132, 199, 0.1), rgba(13, 148, 136, 0.1)); color: var(--primary-color);">
+                        <i class="fas {{ feature.icon }} fa-3x"></i>
+                    </div>
+                    <h2 class="fw-bold mb-3">{{ feature.title }}</h2>
+                    <p class="lead text-muted px-4 px-md-5">{{ feature.description }}</p>
+                </div>
+                <div class="card-body p-4 p-md-5 pt-4">
+                    <div class="bg-light rounded-3 p-4 mb-4">
+                        <p class="mb-0 fs-5 lh-lg" style="color: #4b5563;">
+                            {{ feature.details }}
+                        </p>
+                    </div>
+
+                    <div class="text-center mt-5">
+                        <a href="{{ url_for('index_route') }}"
+                            class="btn btn-light border px-4 py-2 rounded-pill text-dark fw-medium me-2 shadow-sm">
+                            <i class="fas fa-arrow-left me-2"></i> Back to Home
+                        </a>
+                        <a href="{{ url_for('register_route') }}"
+                            class="btn btn-primary px-4 py-2 rounded-pill fw-medium shadow-sm">
+                            Try It Out <i class="fas fa-arrow-right ms-2"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - Tourist Guide{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="text-center mb-5 mt-3">
+            <h2 class="fw-bold">My <span class="text-primary">Profile</span></h2>
+            <p class="text-muted">Manage your settings and view your statistics</p>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4 overflow-hidden">
+            <!-- Profile Header -->
+            <div class="bg-primary pt-5 pb-5 px-4 position-relative"
+                style="background: linear-gradient(135deg, var(--primary-color), var(--primary-hover)) !important;">
+                <div class="d-flex align-items-center position-relative z-index-1 mt-4">
+                    <div class="bg-white text-primary rounded-circle d-flex align-items-center justify-content-center shadow"
+                        style="width: 80px; height: 80px; font-size: 32px;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="ms-4 text-white">
+                        <h4 class="fw-bold mb-1">{{ user.username }}</h4>
+                        <p class="mb-0 opacity-75"><i class="fas fa-envelope me-2"></i>{{ user.email }}</p>
+                    </div>
+                </div>
+                <div class="position-absolute top-0 end-0 p-4 opacity-10">
+                    <i class="fas fa-route fa-8x"></i>
+                </div>
+            </div>
+
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-4 border-bottom pb-2">Travel Statistics</h5>
+
+                <div class="row g-4 text-center mb-5">
+                    <div class="col-4">
+                        <div class="p-3 bg-light rounded-4">
+                            <h3 class="fw-bold text-primary mb-1">{{ stats.total_searches | default('0') }}</h3>
+                            <span class="text-muted small text-uppercase">Searches</span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 bg-light rounded-4">
+                            <h3 class="fw-bold text-secondary mb-1">{{ stats.total_favorites | default('0') }}</h3>
+                            <span class="text-muted small text-uppercase">Favorites</span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 bg-light rounded-4">
+                            <h3 class="fw-bold text-success mb-1">{{ stats.total_routes | default('0') }}</h3>
+                            <span class="text-muted small text-uppercase">Routes</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold mb-4 border-bottom pb-2">Account Details</h5>
+                <form class="mb-2">
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold text-uppercase">Username</label>
+                        <input type="text" class="form-control" value="{{ user.username }}" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold text-uppercase">Email</label>
+                        <input type="email" class="form-control" value="{{ user.email }}" readonly>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label text-muted small fw-bold text-uppercase">Member Since</label>
+                        <input type="text" class="form-control"
+                            value="{{ user.created_at.split(' ')[0] if user.created_at else 'Unknown' }}" readonly
+                            disabled>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <button type="button" class="btn btn-outline-primary px-4">Edit Profile</button>
+                        <a href="{{ url_for('logout') }}" class="btn btn-light text-danger"><i
+                                class="fas fa-sign-out-alt me-2"></i>Sign Out</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
